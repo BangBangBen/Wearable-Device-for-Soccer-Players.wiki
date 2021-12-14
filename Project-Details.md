@@ -1,0 +1,83 @@
+# Overview
+
+Wireless wearable biosensor systems have the potential to provide continuous measurements of useful biosignals of soccer players. However, there has been limited research on non-invasive biosensors for real-time monitoring of players’ physical health while measuring performance abilities. Currently, there are cardiac monitoring wearable devices and soccer devices centered around distance and acceleration parameters on the market. There are no devices currently centered around measuring a soccer player’s physical and mental state during a vigorous workout. We want to build a flexible and fully integrated wireless wearable biosensor system that can measure the biosignals including electromyography, PPG, changes in perspiration (conductance of the skin), sweat metabolites (glucose and lactate), skin temperature, and electrolytes in sweat, as well as the 3-axis acceleration and angular velocity of the players' dominant foot to determine the overall state of players as the game progresses. I think this counts as "Develop a new embedded device that uses mbed".
+
+
+![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/f4d69adebd0fa4907da4cfe95a877af2683d5147/4180%20Images/Picture5.png)
+
+**Figure 1. High-level system block diagram of the wearable biosensor device showing the signal transduction (orange), processing (green), energy management (red), wireless transmission (blue) paths from sensors to the mobile user interface (gray).**
+
+
+
+# Galvanic Skin Response
+Considering the galvanic skin response sensor (GSR), it is primarily used to measure the electrodermal activity of the skin, where sweat and other psychological factors can directly alter the electrical characteristics on the surface of the skin. Two components of GSR are measured with our configuration, being both tonic and phasic [16]. Tonic is the slower time-varying GSR signal that varies from tens of seconds to possibly several minutes, which is typically called the skin conductance level [17]. The baseline of this signal is highly dependent upon the individual being measured and is generally related to autonomic reasons. This would include their general level of stress, fitness level, sweat gland activity, and other factors at the time of measurement. The phasic component is appropriately referred to as a response, a highly rapid event-based fluctuation that represents the instantaneous change in skin conductance from second to second. Being event-based, the response of this signal varies heavily based on the external environment and fluctuating biological changes, which could include visual stimuli and mental state, among others. A typical GSR signal is demonstrated in Figure 2, where the subject is at rest.
+
+![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/f4d69adebd0fa4907da4cfe95a877af2683d5147/4180%20Images/Picture6.png)
+![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/f4d69adebd0fa4907da4cfe95a877af2683d5147/4180%20Images/Picture7.png)
+![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/f4d69adebd0fa4907da4cfe95a877af2683d5147/4180%20Images/Picture8.png)
+
+**Figure 2. GSR testing configuration with corresponding measurements of an individual at rest.**
+
+As expected, when measuring over a constant time interval of two minutes, the tonic component indicates a gradual change in the skin conductance level over this period of time. By contrast, the phasic component is shown to oscillate for the duration of the measurement. To minimize the high-frequency noise of the electronics (typically 50-60 Hz), the pre-packaged GSR sensor implements a low-pass filter. Furthermore, a moving-median filter is applied in order to mitigate the artifacts produced by rapidly moving electrodes [17]. Maintaining flush contact with the skin and minimizing electrode movement were also crucial for limiting these artifacts to retain usable and continuous data throughout the course of a typical soccer game.
+
+# Skin Temperature
+With temperature readings being of interest in relation to health issues or injuries, such as heat exhaustion, an NTC thermistor was embedded within the Nylon band in order to continuously measure temperature from the user. For the case of an NTC thermistor, the temperature and corresponding resistance have an inverse relationship. In order to indirectly measure the resistance of the thermistor, a voltage divider circuit with a proof resistor was used with the microcontroller (Figure 3). 
+
+![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/f4d69adebd0fa4907da4cfe95a877af2683d5147/4180%20Images/Picture9.png)
+![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/f4d69adebd0fa4907da4cfe95a877af2683d5147/4180%20Images/Picture10.png)
+
+**Figure 3. Thermistor testing configuration with corresponding measurements of an individual.**
+
+From this resistance, the Steinhart-Hart method was utilized [18]. This method involves determining coefficients that are fitted to an approximate solution curve, dependent upon operating points of the specific thermistor (determined from empirical measurement or datasheet). After determining these coefficients, a resistance value is measured, from which the corresponding temperature can be calculated. The results in Figure 3 demonstrate this measurement, where the baseline temperature at the beginning of the measurement represents the ambient temperature of the room. A rapid increase and decrease in the temperature readings follow from introducing and removing the thermistor from contact with the skin.
+
+# Step Counter
+The pedometer is designed to detect vertical movement at the thigh. It is used to measure the number of steps and provide an estimate of the distance walked/run. Methods for detecting steps and analyzing them have attracted significant interest because of their many applications [19]. This project explores methods to accurately detect soccer players' steps when they are on the field. Studies have shown that there is a positive correlation between short-passing abilities and agility [20]. A game or practice full of short passes tends to be quicker-paced and would mean that there would be a higher overall step count which is why a step count tracking method was proposed. A step count algorithm is said to analyze the three-axis acceleration data from the Inertial Measurement Unit (IMU). 
+Considering that one axis will have relatively larger periodic acceleration changes, no matter how the player wears the pedometer, peak detection and a dynamic threshold-decision algorithm for acceleration on all three axes are essential for detecting a unit walking or running cycle [21]. This is at the core of understanding how to design a method to detect soccer players' steps.
+
+![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/f4d69adebd0fa4907da4cfe95a877af2683d5147/4180%20Images/Picture11.png)
+![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/f4d69adebd0fa4907da4cfe95a877af2683d5147/4180%20Images/Picture12.png)
+
+**Figure 4. a) IMU, and b) typical patterns of accelerations on x-, y-, and z-axis measured on a moving individual.**
+
+Hence the step count algorithm consists of four main parts. First and foremost,  the mean value of a sliding-window spatial filter is introduced to smooth the result. In this way, the data gained from the IMU could be smoother, so the result would be more accurate. Then a dynamic threshold is defined to detect the step; the algorithm dynamically updates the max and min value on three axes to find out which axis is the current active axis. After finding out that the algorithm sometimes seems too sensitive, we further employed the precision control mechanism to filter the abnormal points and cancel the high-frequency noise. It consisted of a  linear feedback shift register and a dynamically changing value we fine-tuned. So that if the new datapoint's value is higher than the original one plus the delta, the new datapoint should replace the old one.  In the end - the Step Detection part, an algorithm to filter out some unnecessary error steps is employed. In this project, we set the continuous movement for at least five steps before it is considered as walking/running.  The samples on the most active axis were chosen for every 200 ms.
+![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/f4d69adebd0fa4907da4cfe95a877af2683d5147/4180%20Images/Picture4.jpg)
+
+**Figure 5. Flowchart of pedometer subroutine**
+
+# Photoplethysmography
+The heart of a soccer player endures extreme physical stress over and over during each extreme fierce game, the temporary damage may lead to remodeling of the heart or physical changes such as thicker heart walls and scarring of the heart. High-intensity exercise can acutely increase the risk for sudden cardiac arrest or sudden cardiac death in individuals with underlying cardiac disease. Therefore, a PPG sensor is embedded in our device to determine the heart rate of the user. 
+Photoplethysmography (PPG) is a simple and low-cost optical technique that can be used to detect blood volume changes in the microvascular bed of tissue. The PPG waveform comprises a pulsatile physiological waveform attributed to cardiac synchronous changes in the blood volume with each heartbeat [22]. The PPG circuit is designed including a trans-impedance amplifier (TIA) to convert the current that the photodiode produced to voltage; a fourth-order Bassel bandpass filter with passing frequency range 0.6 Hz - 4Hz to reject the noise signal outside the normal heart rate range; and a non-inverting op-amp with 100 gain. The schematic of the PPG circuit is shown in Fig. 6a and the complete circuit is shown in Figure. 6b. 
+
+![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/f4d69adebd0fa4907da4cfe95a877af2683d5147/4180%20Images/Picture13.png)
+![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/f4d69adebd0fa4907da4cfe95a877af2683d5147/4180%20Images/Picture14.png)
+
+**Figure 6. Schematic and complete circuit for PPG**
+
+An algorithm is developed to count the number of systolic peaks, as shown in Fig. 7a, per 10 seconds then multiply by 6 to determine beats per minute (bpm). The results of bpm are shown in Figure. 7b.
+
+![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/f4d69adebd0fa4907da4cfe95a877af2683d5147/4180%20Images/Picture15.png)
+![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/f4d69adebd0fa4907da4cfe95a877af2683d5147/4180%20Images/Picture16.png)
+
+**Figure 7. PPG measurement and heartbeat determined from PPG**
+
+# Windows Application
+We developed the GUI via Winform application based on the Microsoft .NET Framework 4.7.2. The entire GUI-based application is coded using C#.
+
+![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/85d3c8eac39bd135902494b6f29ba58bf03e9938/4180%20Images/Picture1.png)
+
+**Figure 8. User Interface of the Winform Application**
+
+We use a multithreading approach to implement our application. Basically, we have two threads. One handles the GUI (data monitoring and visualization) and its user interaction activities (user-friendly buttons, dropdown boxes, graphs, etc.) The other thread is the serial port handler which sets up the serial port, polls, and manipulates the data in parallel in a while loop.
+
+![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/8a24c1e9e88a3a2db95a1dc18d56540c69287661/4180%20Images/Picture2.png)
+
+**Figure 9. Winform Application Flow Chart**
+
+# CustomBluetooth Communication Protocol
+We designed a custom communication protocol over Bluetooth. A header flag and a tailor flag are implemented to differentiate each data packet (a set of measurements). In the case of incomplete packets, we just discard them and move forward. The data type for each measurement is **byte**.
+
+![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/8a24c1e9e88a3a2db95a1dc18d56540c69287661/4180%20Images/Picture3.png)
+
+**Figure 9. Winform Application Flow Chart**
+
+At last, we implemented try & catch blocks in multiple sensitive places to ensure the program would not crash when expected exceptions occur. Notice that the serial port thread needs to be killed gracefully to avoid problems, including the port being in use even after the program exits, stopping us from reusing the serial port in the same or different program.
