@@ -36,6 +36,47 @@ Considering the galvanic skin response sensor (GSR), it is primarily used to mea
 
 As expected, when measuring over a constant time interval of two minutes, the tonic component indicates a gradual change in the skin conductance level over this period of time. By contrast, the phasic component is shown to oscillate for the duration of the measurement. To minimize the high-frequency noise of the electronics (typically 50-60 Hz), the pre-packaged GSR sensor implements a low-pass filter. Furthermore, a moving-median filter is applied in order to mitigate the artifacts produced by rapidly moving electrodes [17]. Maintaining flush contact with the skin and minimizing electrode movement were also crucial for limiting these artifacts to retain usable and continuous data throughout the course of a typical soccer game.
 
+```C++
+// calculate baseline to compare against
+void Get_Baseline(void)
+{
+    double sum = 0;
+    wait(1);
+    for(int i=0; i<500; i++) {
+        gsrValue  = sig;
+        sum += gsrValue ;
+        wait(0.005);
+    }
+    baseline = sum/500;
+    //printf("baseline = %f\n\r", baseline);
+}
+ 
+// main loop, compare against baseline
+// sound buzzer if a >5% change happens
+void hum_R(void const *arg)
+{
+    float delta;
+    float Serial_Port_Reading;
+    int hr;
+    Get_Baseline();
+   
+    while(1) {
+        gsrValue  = gsr;
+        phasic = sig;
+        delta = gsrValue  - phasic;
+        if(abs(delta) > 0.05) {
+            gsrValue = gsr;
+            delta = baseline - gsrValue;
+        }
+        hr = 254* (phasic);
+        //pc.printf("HR!!: %f\n", phasic);
+        //Human_Resistance = ((1024+2*Serial_Port_Reading)*10000)/(512-Serial_Port_Reading);
+        Human_Resistance = hr;
+        Thread::wait(100);
+    }
+}
+```
+
 # Skin Temperature
 With temperature readings being of interest in relation to health issues or injuries, such as heat exhaustion, an NTC thermistor was embedded within the Nylon band in order to continuously measure temperature from the user. For the case of an NTC thermistor, the temperature and corresponding resistance have an inverse relationship. In order to indirectly measure the resistance of the thermistor, a voltage divider circuit with a proof resistor was used with the microcontroller (Figure 3). 
 
