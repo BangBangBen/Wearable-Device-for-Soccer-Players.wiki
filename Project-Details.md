@@ -14,6 +14,13 @@ Wireless wearable biosensor systems have the potential to provide continuous mea
 |Vin|VDD|VCC|Vin|Vin|Vin|+|
 |GND|GND|GND|GND|GND|GND|GND|
 |p9||RXD|||||
+|p10||TXD|||||
+|p15||||Signal|||
+|p17|||gsr||||
+|p18|||sig||||
+|p19|||||Signal||
+|p27|SCL||||||
+|p28|SDA||||||
 
 
 
