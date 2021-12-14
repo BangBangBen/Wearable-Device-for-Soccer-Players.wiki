@@ -40,6 +40,7 @@ Considering that one axis will have relatively larger periodic acceleration chan
 **Figure 4. a) IMU, and b) typical patterns of accelerations on x-, y-, and z-axis measured on a moving individual.**
 
 Hence the step count algorithm consists of four main parts. First and foremost,  the mean value of a sliding-window spatial filter is introduced to smooth the result. In this way, the data gained from the IMU could be smoother, so the result would be more accurate. Then a dynamic threshold is defined to detect the step; the algorithm dynamically updates the max and min value on three axes to find out which axis is the current active axis. After finding out that the algorithm sometimes seems too sensitive, we further employed the precision control mechanism to filter the abnormal points and cancel the high-frequency noise. It consisted of a  linear feedback shift register and a dynamically changing value we fine-tuned. So that if the new datapoint's value is higher than the original one plus the delta, the new datapoint should replace the old one.  In the end - the Step Detection part, an algorithm to filter out some unnecessary error steps is employed. In this project, we set the continuous movement for at least five steps before it is considered as walking/running.  The samples on the most active axis were chosen for every 200 ms.
+
 ![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/f4d69adebd0fa4907da4cfe95a877af2683d5147/4180%20Images/Picture4.jpg)
 
 **Figure 5. Flowchart of pedometer subroutine**
