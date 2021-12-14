@@ -53,7 +53,7 @@ Photoplethysmography (PPG) is a simple and low-cost optical technique that can b
 
 **Figure 6. Schematic and complete circuit for PPG**
 
-An algorithm is developed to count the number of systolic peaks, as shown in Fig. 7a, per 10 seconds then multiply by 6 to determine beats per minute (bpm). The results of bpm are shown in Figure. 7b.
+An algorithm is developed to count the number of systolic peaks, as shown in Figure. 7a, per 10 seconds then multiply by 6 to determine beats per minute (bpm). The results of bpm are shown in Figure. 7b.
 
 ![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/f4d69adebd0fa4907da4cfe95a877af2683d5147/4180%20Images/Picture15.png)
 ![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/f4d69adebd0fa4907da4cfe95a877af2683d5147/4180%20Images/Picture16.png)
