@@ -46,6 +46,49 @@ With temperature readings being of interest in relation to health issues or inju
 
 From this resistance, the Steinhart-Hart method was utilized [18]. This method involves determining coefficients that are fitted to an approximate solution curve, dependent upon operating points of the specific thermistor (determined from empirical measurement or datasheet). After determining these coefficients, a resistance value is measured, from which the corresponding temperature can be calculated. The results in Figure 3 demonstrate this measurement, where the baseline temperature at the beginning of the measurement represents the ambient temperature of the room. A rapid increase and decrease in the temperature readings follow from introducing and removing the thermistor from contact with the skin.
 
+```C++
+void skin_temp(void const *arg) {
+     float R1 = 4700*1.4773; //thermistor resistance at 15C
+    float R2 = 4700; //thermistor resistance at 25C
+    float R3 = 4700*0.69105; //thermistor resistance at 35C
+
+    float T1 = 288.15; //15C
+    float T2 = 298.15; //25C
+    float T3 = 308.15; //35C
+
+    float L1 = log(R1);
+    float L2 = log(R2);
+    float L3 = log(R3);
+    float Y1 = 1/T1;
+    float Y2 = 1/T2;
+    float Y3 = 1/T3;
+
+    float g2 = (Y2-Y1)/(L2-L1);
+    float g3 = (Y3-Y1)/(L3-L1);
+
+    float C = (g3-g2)/(L3-L2)*(1/(L1+L2+L3));
+    float B = g2 - C*(L1*L1 + L1*L2 + L2*L2);
+    float A = Y1 - L1*(B + L1*L1*C);
+    
+    float Vt;
+    while(1) {
+        Vt = skinTemp;
+        //float R = 9900*(1/Vt - 1); //9900 is the resistance of R1 in voltage divider
+        float R = 4900 * Vt / (1 - Vt);
+
+        float T = 1/(A + B*log(R) + C*log(R)*log(R)*log(R));
+        //pc.printf("Vt: %f\n\r", Vt);
+        //pc.printf("R: %f\n\r", R);
+        
+        temp_skin=(uint8_t)(T-273.15); 
+        //pc.printf("temp: %d\n", temp_skin);
+        //pc.printf("Skin temp: %f C\n\r", T-273.15);
+        Thread::wait(100);      
+    }
+    
+}
+```
+
 # Step Counter
 The pedometer is designed to detect vertical movement at the thigh. It is used to measure the number of steps and provide an estimate of the distance walked/run. Methods for detecting steps and analyzing them have attracted significant interest because of their many applications [19]. This project explores methods to accurately detect soccer players' steps when they are on the field. Studies have shown that there is a positive correlation between short-passing abilities and agility [20]. A game or practice full of short passes tends to be quicker-paced and would mean that there would be a higher overall step count which is why a step count tracking method was proposed. A step count algorithm is said to analyze the three-axis acceleration data from the Inertial Measurement Unit (IMU). 
 Considering that one axis will have relatively larger periodic acceleration changes, no matter how the player wears the pedometer, peak detection and a dynamic threshold-decision algorithm for acceleration on all three axes are essential for detecting a unit walking or running cycle [21]. This is at the core of understanding how to design a method to detect soccer players' steps.
