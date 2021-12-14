@@ -8,6 +8,15 @@ Wireless wearable biosensor systems have the potential to provide continuous mea
 **Figure 1. High-level system block diagram of the wearable biosensor device showing the signal transduction (orange), processing (green), energy management (red), wireless transmission (blue) paths from sensors to the mobile user interface (gray).**
 
 
+# Pin Wiring
+|Mbed|IMU|Bluetooth|GSR|PPG|Thermistor|Power|
+|---------|---------|---------|---------|---------|---------|---------|
+|Vin|VDD|VCC|Vin|Vin|Vin|+|
+|GND|GND|GND|GND|GND|GND|GND|
+|p9||RXD|||||
+
+
+
 
 # Galvanic Skin Response
 Considering the galvanic skin response sensor (GSR), it is primarily used to measure the electrodermal activity of the skin, where sweat and other psychological factors can directly alter the electrical characteristics on the surface of the skin. Two components of GSR are measured with our configuration, being both tonic and phasic [16]. Tonic is the slower time-varying GSR signal that varies from tens of seconds to possibly several minutes, which is typically called the skin conductance level [17]. The baseline of this signal is highly dependent upon the individual being measured and is generally related to autonomic reasons. This would include their general level of stress, fitness level, sweat gland activity, and other factors at the time of measurement. The phasic component is appropriately referred to as a response, a highly rapid event-based fluctuation that represents the instantaneous change in skin conductance from second to second. Being event-based, the response of this signal varies heavily based on the external environment and fluctuating biological changes, which could include visual stimuli and mental state, among others. A typical GSR signal is demonstrated in Figure 2, where the subject is at rest.
