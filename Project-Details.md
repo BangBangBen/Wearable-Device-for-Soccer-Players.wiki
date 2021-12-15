@@ -243,6 +243,9 @@ An algorithm is developed to count the number of systolic peaks, as shown in Fig
 
 **Figure 7. PPG measurement and heartbeat determined from PPG**
 
+The library for the sensor.
+https://os.mbed.com/users/donalm/code/PulseSensor/
+
 # Windows Application
 We developed the GUI via Winform application based on the Microsoft .NET Framework 4.7.2. The entire GUI-based application is coded using C#.
 
