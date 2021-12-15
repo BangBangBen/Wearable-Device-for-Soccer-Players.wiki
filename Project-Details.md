@@ -246,6 +246,47 @@ An algorithm is developed to count the number of systolic peaks, as shown in Fig
 The library for the sensor.
 https://os.mbed.com/users/donalm/code/PulseSensor/
 
+# Bluetooth
+The Bluetooth hardware we use is HC-06. It can interact with the Mbed with a serial port. A PC can use Bluetooth to connect it with password 1234 and through a COM port to communicate with it.
+```C++
+RawSerial  dev(p9,p10);
+int main()
+{
+    
+    //pc.baud(9600);
+    //dev.baud(9600);
+    
+    IMU.begin();
+    if (!IMU.begin()) {
+        pc.printf("Failed to communicate with LSM9DS1.\n");
+    }
+    IMU.calibrate(1);
+     pc.printf("IMU end\n");
+    
+    PulseSensor sensor(p15, sendDataToProcessing);
+    sensor.start();
+   
+    Thread t1(step_counter);
+    Thread t2(skin_temp);
+    Thread t3(hum_R);
+    
+    pc.printf("Main Loop\n");
+    while(1) {
+        
+        dev.putc(0xff);
+        dev.putc(temp_skin);
+        dev.putc(bpm);
+        dev.putc(Human_Resistance);
+        dev.putc(step);
+        
+        dev.putc(0xff);
+        Thread::wait(200);
+    }
+}
+```
+
+
+
 # Windows Application
 We developed the GUI via Winform application based on the Microsoft .NET Framework 4.7.2. The entire GUI-based application is coded using C#.
 
