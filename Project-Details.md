@@ -304,7 +304,7 @@ We use a multithreading approach to implement our application. Basically, we hav
 
 **Figure 9. Winform Application Flow Chart**
 
-# CustomBluetooth Communication Protocol
+# Custom Bluetooth Communication Protocol
 We designed a custom communication protocol over Bluetooth. A header flag and a tailor flag are implemented to differentiate each data packet (a set of measurements). In the case of incomplete packets, we just discard them and move forward. The data type for each measurement is **byte**.
 
 ![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/8a24c1e9e88a3a2db95a1dc18d56540c69287661/4180%20Images/Picture3.png)
