@@ -89,7 +89,7 @@ From this resistance, the Steinhart-Hart method was utilized [18]. This method i
 
 ```C++
 void skin_temp(void const *arg) {
-     float R1 = 4700*1.4773; //thermistor resistance at 15C
+    float R1 = 4700*1.4773; //thermistor resistance at 15C
     float R2 = 4700; //thermistor resistance at 25C
     float R3 = 4700*0.69105; //thermistor resistance at 35C
 
