@@ -196,6 +196,36 @@ void step_counter(void const *arg) {
 }
 ```
 
+The algorithm above works well on the data collected by the smartphone, however, it does not work stably on the Mbed with the data from the IMU. There is a simpler but effective algorithm. Obtain the magnitude of the acceleration by formula sqrt(x^2+y^2+z^2). Manually analyze the large datasets to get a threshold, which is 1.5 for the prototype. Moreover, there is a timer to eliminate the high-frequency noise, which is 300 ms for the prototype. When meeting both conditions, the step count increases.
+```C++
+void step_counter(void const *arg) {
+    
+    struct acce ac2;
+    float mag;
+    timer.start();
+    
+    while(1) {
+        while(!IMU.accelAvailable());
+        //pc.printf("11\n");
+        IMU.readAccel();
+        ac2.x = IMU.calcAccel(IMU.ax);
+        ac2.y = IMU.calcAccel(IMU.ay);
+        ac2.z = IMU.calcAccel(IMU.az);
+        mag = sqrt(pow(ac2.x, 2) + pow(ac2.y, 2) + pow(ac2.z, 2));
+        
+        if (mag > threshold && timer.read_ms() > 300) {
+            //pc.printf("%d \n\r", timer.read_ms());
+            step += 1;
+            timer.stop();
+            timer.reset();
+            timer.start();
+        }
+        Thread::wait(5);
+    }
+}
+```
+
+
 # Photoplethysmography
 The heart of a soccer player endures extreme physical stress over and over during each extreme fierce game, the temporary damage may lead to remodeling of the heart or physical changes such as thicker heart walls and scarring of the heart. High-intensity exercise can acutely increase the risk for sudden cardiac arrest or sudden cardiac death in individuals with underlying cardiac disease. Therefore, a PPG sensor is embedded in our device to determine the heart rate of the user. 
 Photoplethysmography (PPG) is a simple and low-cost optical technique that can be used to detect blood volume changes in the microvascular bed of tissue. The PPG waveform comprises a pulsatile physiological waveform attributed to cardiac synchronous changes in the blood volume with each heartbeat [22]. The PPG circuit is designed including a trans-impedance amplifier (TIA) to convert the current that the photodiode produced to voltage; a fourth-order Bassel bandpass filter with passing frequency range 0.6 Hz - 4Hz to reject the noise signal outside the normal heart rate range; and a non-inverting op-amp with 100 gain. The schematic of the PPG circuit is shown in Fig. 6a and the complete circuit is shown in Figure. 6b. 
