@@ -145,6 +145,7 @@ Hence the step count algorithm consists of four main parts. First and foremost, 
 
 **Figure 5. Flowchart of pedometer subroutine**
 ```C++
+//Functions are in the external library and files
 void step_counter(void const *arg) {
     
     peak_value_init(&acc_peak);
