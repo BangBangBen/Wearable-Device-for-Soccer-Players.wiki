@@ -144,6 +144,57 @@ Hence the step count algorithm consists of four main parts. First and foremost, 
 ![](https://github.com/BangBangBen/Wearable-Wireless-Bio-sensor-on-MBed/blob/f4d69adebd0fa4907da4cfe95a877af2683d5147/4180%20Images/Picture4.jpg)
 
 **Figure 5. Flowchart of pedometer subroutine**
+```C++
+void step_counter(void const *arg) {
+    
+    peak_value_init(&acc_peak);
+    struct acce ac2;
+
+    while (1)
+    {
+        timer.reset();
+        timer.start();
+        uint16_t i = 0;
+        float temp = 0;
+
+        for (i = 0; i < FILTER_CNT; i++)
+        {
+            while(!IMU.accelAvailable());
+            //pc.printf("11\n");
+            IMU.readAccel();
+            ac2.x = IMU.calcAccel(IMU.ax);
+            ac2.y = IMU.calcAccel(IMU.ay);
+            ac2.z = IMU.calcAccel(IMU.az);
+            
+            temp = ac2.x * DATA_FACTOR;
+            acc_data.info[i].x = (short)(temp);
+
+            temp = ac2.y * DATA_FACTOR;
+            acc_data.info[i].y = (short)temp;
+
+            temp = ac2.z * DATA_FACTOR;
+            acc_data.info[i].z = (short)temp;
+            
+            Thread::wait(5);
+        }
+
+        filter_calculate(&acc_data, &acc_sample);
+
+        peak_update(&acc_peak, &acc_sample);
+
+        slid_update(&acc_slid, &acc_sample);
+
+        detect_step(&acc_peak, &acc_slid, &acc_sample);
+        
+        timer.stop();
+        if(timer.read_ms() <= 20)
+            Thread::wait(20 - timer.read_ms());
+        //Thread::wait(5);
+        
+    }
+    
+}
+```
 
 # Photoplethysmography
 The heart of a soccer player endures extreme physical stress over and over during each extreme fierce game, the temporary damage may lead to remodeling of the heart or physical changes such as thicker heart walls and scarring of the heart. High-intensity exercise can acutely increase the risk for sudden cardiac arrest or sudden cardiac death in individuals with underlying cardiac disease. Therefore, a PPG sensor is embedded in our device to determine the heart rate of the user. 
